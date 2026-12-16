@@ -241,18 +241,6 @@
      * [Demo-App Source Code: requirements.txt](prometheus-grafana/demo-app/requirements.txt)
      * [Vergleich: Splunk vs. CheckMK vs. Prometheus/Grafana](kubernetes-monitoring/splunk-checkmk-prometheus-vergleich.md)
 
-  1. Kubernetes Monitoring (checkmk)
-     * [Checkmk Server mit Docker einrichten - Script (umfangreich) mit letsencrypt und ssl](/kubernetes-monitoring/checkmk/00-setup-script-checkmk-cloud-docker.md)
-     * [Checkmk in Kubernetes einrichten (checkmk raw)](/kubernetes-monitoring/checkmk/setup-kubernetes-checkmk-raw.md)
-     * [Checkmk in Kubernetes einrichten (checkmk enterprise/cloud edition)](/kubernetes-monitoring/checkmk/setup-kubernetes-checkmk-enterprise-cloud-edition.md)
-     * [Checkmk Raw vs. Enterprise in Bezug auf Kubernetes](/kubernetes-monitoring/checkmk/02-checkmk-kubernetes-wichtig-enterprise.md)
-     * [Kubernetes Dashboards](/kubernetes-monitoring/checkmk/03-kubernetes-dashboards.md)
-     * [Prometheus-Metriken in Checkmk integrieren](/kubernetes-monitoring/checkmk/prometheus-metriken-in-checkmk.md)
-     * [Uebung: Kubernetes API Health als HTTP Active Check](/kubernetes-monitoring/checkmk/04-kubernetes-api-health-active-check.md)
-
-  1. Kubernetes Perfomance
-     * [Heap analyse](/kubernetes-perfomance/heap-memory-analyse.md)
-      
   1. Kubernetes QoS / HealthChecks / Live / Readiness
      * [Quality of Service - evict pods](kubernetes/qos-class.md)
      * [LiveNess/Readiness - Probe / HealthChecks](probes/uebung-liveness.md)
@@ -267,9 +255,6 @@
   1. Installation mit kubeadm
      * [Schritt für Schritt mit kubeadm](kubeadm/installation-cni-calico.md)
 
-  1. Kubernetes Netzwerk (Antrea / NSX)
-     * [Netzwerkspezialität bei NSX mit Antrea](/kubernetes-network/antrea/netzwerkaufbau.md)
-
   1. Tipps & Tricks
      * [Pods bleiben im terminate-mode stehen](/tipps-tricks/pod-bleibt-in-terminate.md)
 
@@ -280,6 +265,21 @@
      * [Graph-Datenbank neo4j Cluster mit Operator installieren](https://github.com/neo4j-partners/neo4j-kubernetes-operator/blob/main/examples/clusters/multi-server-cluster.yaml)
 
 ## Backlog 
+
+  1. Kubernetes Netzwerk (Antrea / NSX)
+     * [Netzwerkspezialität bei NSX mit Antrea](/kubernetes-network/antrea/netzwerkaufbau.md)
+
+  1. Kubernetes Perfomance
+     * [Heap analyse](/kubernetes-perfomance/heap-memory-analyse.md)
+
+  1. Kubernetes Monitoring (checkmk)
+     * [Checkmk Server mit Docker einrichten - Script (umfangreich) mit letsencrypt und ssl](/kubernetes-monitoring/checkmk/00-setup-script-checkmk-cloud-docker.md)
+     * [Checkmk in Kubernetes einrichten (checkmk raw)](/kubernetes-monitoring/checkmk/setup-kubernetes-checkmk-raw.md)
+     * [Checkmk in Kubernetes einrichten (checkmk enterprise/cloud edition)](/kubernetes-monitoring/checkmk/setup-kubernetes-checkmk-enterprise-cloud-edition.md)
+     * [Checkmk Raw vs. Enterprise in Bezug auf Kubernetes](/kubernetes-monitoring/checkmk/02-checkmk-kubernetes-wichtig-enterprise.md)
+     * [Kubernetes Dashboards](/kubernetes-monitoring/checkmk/03-kubernetes-dashboards.md)
+     * [Prometheus-Metriken in Checkmk integrieren](/kubernetes-monitoring/checkmk/prometheus-metriken-in-checkmk.md)
+     * [Uebung: Kubernetes API Health als HTTP Active Check](/kubernetes-monitoring/checkmk/04-kubernetes-api-health-active-check.md)
 
   1. Podman
      * [Podman vs. Docker](podman/podman-vs-docker.md) 
