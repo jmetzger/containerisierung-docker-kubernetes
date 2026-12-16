@@ -241,18 +241,6 @@
      * [Demo-App Source Code: requirements.txt](#demo-app-source-code-requirementstxt)
      * [Vergleich: Splunk vs. CheckMK vs. Prometheus/Grafana](#vergleich-splunk-vs-checkmk-vs-prometheusgrafana)
 
-  1. Kubernetes Monitoring (checkmk)
-     * [Checkmk Server mit Docker einrichten - Script (umfangreich) mit letsencrypt und ssl](#checkmk-server-mit-docker-einrichten---script-umfangreich-mit-letsencrypt-und-ssl)
-     * [Checkmk in Kubernetes einrichten (checkmk raw)](#checkmk-in-kubernetes-einrichten-checkmk-raw)
-     * [Checkmk in Kubernetes einrichten (checkmk enterprise/cloud edition)](#checkmk-in-kubernetes-einrichten-checkmk-enterprisecloud-edition)
-     * [Checkmk Raw vs. Enterprise in Bezug auf Kubernetes](#checkmk-raw-vs-enterprise-in-bezug-auf-kubernetes)
-     * [Kubernetes Dashboards](#kubernetes-dashboards)
-     * [Prometheus-Metriken in Checkmk integrieren](#prometheus-metriken-in-checkmk-integrieren)
-     * [Uebung: Kubernetes API Health als HTTP Active Check](#uebung-kubernetes-api-health-als-http-active-check)
-
-  1. Kubernetes Perfomance
-     * [Heap analyse](#heap-analyse)
-      
   1. Kubernetes QoS / HealthChecks / Live / Readiness
      * [Quality of Service - evict pods](#quality-of-service---evict-pods)
      * [LiveNess/Readiness - Probe / HealthChecks](#livenessreadiness---probe--healthchecks)
@@ -267,9 +255,6 @@
   1. Installation mit kubeadm
      * [Schritt für Schritt mit kubeadm](#schritt-für-schritt-mit-kubeadm)
 
-  1. Kubernetes Netzwerk (Antrea / NSX)
-     * [Netzwerkspezialität bei NSX mit Antrea](#netzwerkspezialität-bei-nsx-mit-antrea)
-
   1. Tipps & Tricks
      * [Pods bleiben im terminate-mode stehen](#pods-bleiben-im-terminate-mode-stehen)
 
@@ -280,6 +265,21 @@
      * [Graph-Datenbank neo4j Cluster mit Operator installieren](https://github.com/neo4j-partners/neo4j-kubernetes-operator/blob/main/examples/clusters/multi-server-cluster.yaml)
 
 ## Backlog 
+
+  1. Kubernetes Netzwerk (Antrea / NSX)
+     * [Netzwerkspezialität bei NSX mit Antrea](#netzwerkspezialität-bei-nsx-mit-antrea)
+
+  1. Kubernetes Perfomance
+     * [Heap analyse](#heap-analyse)
+
+  1. Kubernetes Monitoring (checkmk)
+     * [Checkmk Server mit Docker einrichten - Script (umfangreich) mit letsencrypt und ssl](#checkmk-server-mit-docker-einrichten---script-umfangreich-mit-letsencrypt-und-ssl)
+     * [Checkmk in Kubernetes einrichten (checkmk raw)](#checkmk-in-kubernetes-einrichten-checkmk-raw)
+     * [Checkmk in Kubernetes einrichten (checkmk enterprise/cloud edition)](#checkmk-in-kubernetes-einrichten-checkmk-enterprisecloud-edition)
+     * [Checkmk Raw vs. Enterprise in Bezug auf Kubernetes](#checkmk-raw-vs-enterprise-in-bezug-auf-kubernetes)
+     * [Kubernetes Dashboards](#kubernetes-dashboards)
+     * [Prometheus-Metriken in Checkmk integrieren](#prometheus-metriken-in-checkmk-integrieren)
+     * [Uebung: Kubernetes API Health als HTTP Active Check](#uebung-kubernetes-api-health-als-http-active-check)
 
   1. Podman
      * [Podman vs. Docker](#podman-vs-docker)
@@ -5759,7 +5759,7 @@ http://jochen.app.do.t3isp.de/banana/nix
 
 ### Welche Objekte braucht man?
 
-![Welche Objekte braucht man?](img/ingress-vs-gateway-api-objekte.svg)
+![Welche Objekte braucht man?](kubernetes/img/ingress-vs-gateway-api-objekte.svg)
 
 ### Was kann Ingress, was kann die Gateway API?
 
@@ -5982,7 +5982,7 @@ bevor es an die Details (Secret-Typen, Sealed Secrets, SOPS, Vault) geht.
 
 ### 1. Die vier Grundwege
 
-![Wege für Credentials in einen Container](img/01-credential-wege.svg)
+![Wege für Credentials in einen Container](kubernetes/secrets/img/01-credential-wege.svg)
 
 | Weg | Beispiel | Wann sinnvoll |
 |---|---|---|
@@ -5999,7 +5999,7 @@ siehe [Übung: ENV-Variablen aus Secrets](uebung-secrets.md).
 ENV-Variablen sind bequem, aber sie "kleben" am Prozess: jeder Sub-Prozess erbt sie,
 und sie sind leicht auslesbar. Ein Secret als Volume-Mount ist die etwas sicherere Wahl.
 
-![ENV-Variable vs. Volume Mount](img/02-env-vs-volume.svg)
+![ENV-Variable vs. Volume Mount](kubernetes/secrets/img/02-env-vs-volume.svg)
 
 ### 3. Und wo kommt das Secret-Objekt selbst her?
 
@@ -6021,7 +6021,7 @@ sich über eine eng begrenzte IAM-Rolle (IRSA) periodisch den aktuellen Wert aus
 Manager und legt daraus ein ganz normales Kubernetes-`Secret` an — das dann wie in
 Abschnitt 1 per `env`/`envFrom`/Volume genutzt wird.
 
-![AWS Secrets Manager + KMS via External Secrets Operator](img/03-aws-secrets-manager-eso.svg)
+![AWS Secrets Manager + KMS via External Secrets Operator](kubernetes/secrets/img/03-aws-secrets-manager-eso.svg)
 
 **Warum ESO die bevorzugte Wahl ist:**
 
@@ -6711,7 +6711,7 @@ darin Geheimnisse: Passwoerter, Datenbank-Zugaenge, Zertifikate. Niemand
 schreibt diese Geheimnisse mehr in den Programmcode oder in Konfigurationsdateien -
 wer eines braucht, geht zum Tresor und fragt danach.
 
-![Vault Architektur](img/architektur-einfach-erklaert.svg)
+![Vault Architektur](hashicorp-vault/img/architektur-einfach-erklaert.svg)
 
 ### Die 4 Schritte
 
@@ -6825,7 +6825,7 @@ Der Vault Agent Injector ist ein **Mutating Webhook** in Kubernetes.
 Das bedeutet: Jede neue Pod-Definition wird automatisch abgefangen und veraendert,
 bevor der Pod wirklich startet — ohne dass du deinen Application-Code anfassen musst.
 
-![Vault Agent Injector Mutating Webhook](img/01-webhook-mutation.svg)
+![Vault Agent Injector Mutating Webhook](hashicorp-vault/img/01-webhook-mutation.svg)
 
 Die Annotation `vault.hashicorp.com/agent-inject: "true"` im Pod-Manifest reicht aus,
 damit der Injector zwei neue Container in jeden Pod einschleust:
@@ -6838,14 +6838,14 @@ damit der Injector zwei neue Container in jeden Pod einschleust:
 Der Pod muss sich bei Vault beweisen, dass er berechtigt ist, das Secret zu lesen.
 Das passiert ueber den **Kubernetes ServiceAccount Token** (JWT) — vollautomatisch.
 
-![Vault Kubernetes Auth Ablauf](img/02-auth-flow.svg)
+![Vault Kubernetes Auth Ablauf](hashicorp-vault/img/02-auth-flow.svg)
 
 Vault fragt Kubernetes per **TokenReview** ob der JWT-Token gueltig ist und prueft dann,
 ob der ServiceAccount und der Namespace zur konfigurierten Role passen.
 
 #### Wo landet das Secret?
 
-![Secret Location Vergleich](img/03-secret-location.svg)
+![Secret Location Vergleich](hashicorp-vault/img/03-secret-location.svg)
 
 Das Besondere: Es wird **kein Kubernetes Secret Objekt** erstellt.
 Das Secret existiert nur als Datei im Arbeitsspeicher des Pods (`/vault/secrets/config`)
@@ -6990,11 +6990,11 @@ kubectl exec -n vault vault-0 -- vault read auth/kubernetes/role/$NAME-role
 
 #### Annotations im Ueberblick
 
-![Vault Annotations erklärt](img/04-annotations.svg)
+![Vault Annotations erklärt](hashicorp-vault/img/04-annotations.svg)
 
 #### agent-inject-secret im Detail
 
-![agent-inject-secret erklärt](img/05-secret-annotation.svg)
+![agent-inject-secret erklärt](hashicorp-vault/img/05-secret-annotation.svg)
 
 Manifest erstellen — `$NAME` wird automatisch eingesetzt:
 
@@ -12371,7 +12371,7 @@ kubectl apply -f alertmanager-ingress.yml -n monitoring
 Der kube-prometheus-stack legt automatisch eine `Watchdog`-Alert an, die dauerhaft feuert - guter
 Beweis dafuer, dass die Alerting-Pipeline lebt:
 
-![Alertmanager mit der staendig aktiven Watchdog-Alert](screenshots/06-alertmanager.png)
+![Alertmanager mit der staendig aktiven Watchdog-Alert](prometheus-grafana/screenshots/06-alertmanager.png)
 
 ### Schritt 7: Zertifikate pruefen
 
@@ -12406,7 +12406,7 @@ curl -u admin:DEIN-PASSWORT -s -o /dev/null -w "%{http_code}" https://prometheus
 
 Ohne Auth kommt ein sauberes 401 direkt von der Traefik-Middleware (nicht von Prometheus selbst):
 
-![Prometheus ohne Basic-Auth: 401 Unauthorized von Traefik](screenshots/04-prometheus-401.png)
+![Prometheus ohne Basic-Auth: 401 Unauthorized von Traefik](prometheus-grafana/screenshots/04-prometheus-401.png)
 
 ```
 ## Alertmanager genauso testen:
@@ -12420,7 +12420,7 @@ https://grafana.<dein-name>.do.t3isp.de
 ## Login: admin / DEIN-PASSWORT
 ```
 
-![Grafana Login](screenshots/01-grafana-login.png)
+![Grafana Login](prometheus-grafana/screenshots/01-grafana-login.png)
 
 ### Hintergrund: Warum BasicAuth fuer Prometheus?
 
@@ -12500,7 +12500,7 @@ Wichtige Targets im kube-prometheus-stack:
 **Frage zum Nachdenken:** Wie weiss Prometheus, welche Pods es scrapen soll?
 → Antwort: ServiceMonitor CRDs (dazu spaeter mehr)
 
-![Prometheus Target health: alle Targets UP](screenshots/05-prometheus-targets.png)
+![Prometheus Target health: alle Targets UP](prometheus-grafana/screenshots/05-prometheus-targets.png)
 
 ### Schritt 2: /metrics direkt ansehen
 
@@ -12609,7 +12609,7 @@ Zeitraum oben rechts einstellen (z.B. **15m** fuer die letzten 15 Minuten).
 Der Graph zeigt den zeitlichen Verlauf - genau diese Daten fragt Grafana
 per PromQL ab und stellt sie als Dashboard dar.
 
-![Prometheus: PromQL-Query mit Graph-Ansicht](screenshots/08-prometheus-query-graph.png)
+![Prometheus: PromQL-Query mit Graph-Ansicht](prometheus-grafana/screenshots/08-prometheus-query-graph.png)
 
 ### Schritt 5: Labels verstehen
 
@@ -13414,6 +13414,1307 @@ einer der teuersten Posten im Monitoring-Budget.
 | Kubernetes Production | Grafana Loki oder Splunk |
 | Enterprise + Compliance | Splunk |
 | Security / SOC | Splunk |
+
+## Kubernetes QoS / HealthChecks / Live / Readiness
+
+### Quality of Service - evict pods
+
+
+### Die Class wird auf Basis der Limits und Requests der Container vergeben
+
+```
+Request: Definiert wieviel ein Container mindestens braucht (CPU,memory)
+Limit: Definiert, was ein Container maximal braucht.
+
+in spec.containers.resources 
+kubectl explain pod.spec.containers.resources
+
+```
+
+### Art der Typen: 
+
+  * Guaranteed
+  * Burstable
+  * BestEffort 
+
+### Wie werden die Pods evicted 
+
+  * Das wird in der folgenden Reihenfolge gemacht: Zu erst alle BestEffort, dann burstable und zum Schluss Guaranteed
+
+### Guaranteed 
+
+```
+Type: Guaranteed:
+https://kubernetes.io/docs/tasks/configure-pod-container/quality-service-pod/#create-a-pod-that-gets-assigned-a-qos-class-of-guaranteed
+
+set when limit equals request
+(request: das braucht er,
+limit: das braucht er maximal) 
+
+Garantied ist die höchste Stufe und diese werden bei fehlenden Ressourcen 
+als letztes "evicted"
+```
+
+### Guaranteed Exercise 
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir qos
+cd qos
+nano 01-pod.yaml
+```
+
+
+```
+apiVersion: v1
+
+kind: Pod
+metadata:
+  name: qos-demo
+spec:
+  containers:
+  - name: qos-demo-ctr
+    image: nginx
+    resources:
+      limits:
+        memory: "200Mi"
+        cpu: "700m"
+
+      requests:
+        memory: "200Mi"
+        cpu: "700m"
+```
+
+
+
+```
+kubectl apply -f .
+kubectl describe po qos-demo 
+```
+
+### Risiko Guaranteed
+
+
+ * Limit: CPU: Diese wird maximal zur Verfügung gestellt
+ * Limit: Memory: Wenn die Anwendung das Limit überschreitet, greift der OOM-Killer (Out of Memory Killer)
+ * Wenn Limit Memory: Dann auch dafür sorgen, dass das laufende Programme selbst auch eine Speichergrenze
+   * Java-Programm ohne Speichergrenze oder zu hoher Speichergrenze 
+
+
+### Burstable 
+
+
+* At least one Container in the Pod has a memory or CPU request or limit
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir burstable
+cd burstable
+```
+
+```
+nano 01-pod.yaml
+```
+
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable
+spec:
+  containers:
+  - name: qos-demo-2-ctr
+    image: nginx
+    resources:
+      limits:
+        memory: "200Mi"
+      requests:
+        memory: "100Mi"
+```
+
+```
+kubectl apply -f .
+kubectl describe po qos-burstable
+```
+
+### BestEffort
+
+  * gar keine Limits und Requests gesetzt (bitte nicht machen)
+
+
+### LiveNess/Readiness - Probe / HealthChecks
+
+
+
+### Übung 1: Liveness (command) 
+
+```
+What does it do ? 
+ 
+* At the beginning pod is ready (first 30 seconds)
+* Check will be done after 5 seconds of pod being startet
+* Check will be done periodically every 5 seconds and will check
+  * for /tmp/healthy
+  * if file is there will return: 0 
+  * if file is not there will return: 1 
+* After 30 seconds container will be killed
+* After 35 seconds container will be restarted
+```
+
+```bash
+cd
+mkdir -p manifests/probes
+cd manifests/probes 
+nano 01-pod-liveness-command.yml 
+```
+
+```bash 
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    test: liveness
+  name: liveness-exec
+spec:
+  containers:
+  - name: liveness
+    image: k8s.gcr.io/busybox
+    args:
+    - /bin/sh
+    - -c
+    - touch /tmp/healthy; sleep 30; rm -f /tmp/healthy; sleep 600
+    livenessProbe:
+      exec:
+        command:
+        - cat
+        - /tmp/healthy
+      initialDelaySeconds: 5
+      periodSeconds: 5
+```
+
+```
+## apply and test 
+kubectl apply -f .
+kubectl describe -l test=liveness pods | grep -A  40 Events
+sleep 30
+kubectl describe -l test=liveness pods | grep -A  40 Events
+sleep 5
+kubectl describe -l test=liveness pods | grep -A  40 Events
+
+```
+
+```
+## cleanup
+kubectl delete -f .
+ 
+``` 
+
+### Übung 2: Liveness Probe (HTTP)
+
+```
+## Step 0: Understanding Prerequisite:
+This is how this image works:
+## after 10 seconds it returns code 500 
+http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+    duration := time.Now().Sub(started)
+    if duration.Seconds() > 10 {
+        w.WriteHeader(500)
+        w.Write([]byte(fmt.Sprintf("error: %v", duration.Seconds())))
+    } else {
+        w.WriteHeader(200)
+        w.Write([]byte("ok"))
+    }
+})
+```
+
+```
+## Step 1: Pod  - manifest 
+## vi 02-pod-liveness-http.yml
+## status-code >=200 and < 400 o.k. 
+## else failure 
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    test: liveness
+  name: liveness-http
+spec:
+  containers:
+  - name: liveness
+    image: k8s.gcr.io/liveness
+    args:
+    - /server
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 8080
+        httpHeaders:
+        - name: Custom-Header
+          value: Awesome
+      initialDelaySeconds: 3
+      periodSeconds: 3
+```
+
+```
+## Step 2: apply and test
+kubectl apply -f 02-pod-liveness-http.yml
+## after 10 seconds port should have been started 
+sleep 10 
+kubectl describe pod liveness-http
+
+```
+
+
+### Reference:
+ 
+   * https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+
+### Uebung: Readiness Probe mit HTTP
+
+
+### Hintergrund
+
+Die Readiness Probe entscheidet, ob ein Pod **Traffic empfangen darf**.  
+Solange die Probe fehlschlaegt, entfernt Kubernetes den Pod aus den Service-Endpoints.
+
+| Probe | Was passiert bei Fehler? | Pod wird neu gestartet? |
+|-------|--------------------------|------------------------|
+| Readiness | Pod bekommt keinen Traffic | Nein |
+| Liveness | Pod wird neu gestartet | Ja |
+
+In dieser Uebung prueft die Readiness Probe per HTTP ob die Datei `/ready`  
+im nginx-Webroot existiert. Ist sie nicht da → 404 → Pod NotReady → kein Traffic.
+
+---
+
+### Schritt 1: Vorbereitung
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir 03c-readiness-probe
+cd 03c-readiness-probe
+```
+
+---
+
+### Schritt 2: Deployment erstellen
+
+```
+nano 01-deploy.yml
+```
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-readiness
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx-readiness
+  template:
+    metadata:
+      labels:
+        app: nginx-readiness
+    spec:
+      securityContext:
+        fsGroup: 101
+      containers:
+      - name: nginx
+        image: nginxinc/nginx-unprivileged:1.28
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 2
+        volumeMounts:
+        - name: webroot
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: webroot
+        emptyDir: {}
+```
+
+---
+
+### Schritt 3: Service erstellen
+
+```
+nano 02-service.yml
+```
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-readiness-svc
+spec:
+  selector:
+    app: nginx-readiness
+  ports:
+  - port: 80
+    targetPort: 8080
+```
+
+---
+
+### Schritt 4: Deployen
+
+```
+kubectl create namespace readiness-<dein-name>
+kubectl apply -f . -n readiness-<dein-name>
+```
+
+---
+
+### Schritt 5: Pods beobachten — alle sind 0/1
+
+```
+kubectl get pods -n readiness-<dein-name>
+```
+
+**Erwartete Ausgabe:**
+```
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-readiness-95cc7554d-4kvsg   0/1     Running   0          12s
+nginx-readiness-95cc7554d-89zr7   0/1     Running   0          12s
+nginx-readiness-95cc7554d-8mrf7   0/1     Running   0          12s
+```
+
+Die Pods laufen, aber sind **nicht ready** — die HTTP-Probe bekommt noch 404.
+
+---
+
+### Schritt 6: Probe-Fehler ansehen
+
+```
+kubectl describe pod -l app=nginx-readiness -n readiness-<dein-name>
+```
+
+In den Events steht:
+```
+Warning  Unhealthy  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404
+```
+
+Und in den Conditions:
+```
+Ready             False
+ContainersReady   False
+```
+
+---
+
+### Schritt 7: Service hat keine Endpoints
+
+```
+kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
+```
+
+**Erwartete Ausgabe:**
+```
+NAME                  ENDPOINTS   AGE
+nginx-readiness-svc               30s
+```
+
+Kein Pod bekommt Traffic — das ist das Wirkprinzip der Readiness Probe.
+
+---
+
+### Schritt 8: Einen Pod "bereit machen"
+
+Einen Pod-Namen merken:
+```
+kubectl get pods -n readiness-<dein-name>
+```
+
+Die Datei `/ready` im Webroot anlegen — nginx antwortet jetzt mit 200:
+```
+kubectl exec -n readiness-<dein-name> <pod-name> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
+```
+
+Nach ~10 Sekunden prueft die Probe erneut:
+```
+kubectl get pods -n readiness-<dein-name>
+```
+
+**Erwartete Ausgabe:**
+```
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-readiness-95cc7554d-4kvsg   1/1     Running   0          45s
+nginx-readiness-95cc7554d-89zr7   0/1     Running   0          45s
+nginx-readiness-95cc7554d-8mrf7   0/1     Running   0          45s
+```
+
+Und der Service hat jetzt genau einen Endpoint:
+```
+kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
+```
+
+```
+NAME                  ENDPOINTS           AGE
+nginx-readiness-svc   10.108.0.240:8080   46s
+```
+
+---
+
+### Schritt 9: Alle Pods ready machen
+
+Fuer die anderen zwei Pods ebenfalls die Datei anlegen:
+```
+kubectl exec -n readiness-<dein-name> <pod-name-2> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
+kubectl exec -n readiness-<dein-name> <pod-name-3> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
+```
+
+```
+kubectl get pods -n readiness-<dein-name>
+kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
+```
+
+**Erwartete Ausgabe:**
+```
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-readiness-95cc7554d-4kvsg   1/1     Running   0          70s
+nginx-readiness-95cc7554d-89zr7   1/1     Running   0          70s
+nginx-readiness-95cc7554d-8mrf7   1/1     Running   0          70s
+
+NAME                  ENDPOINTS                                             AGE
+nginx-readiness-svc   10.108.0.22:8080,10.108.0.240:8080,10.108.1.48:8080   71s
+```
+
+Alle 3 Pods sind ready — alle 3 sind im Service.
+
+---
+
+### Schritt 10: Pod waehrend Betrieb "krank machen"
+
+Datei aus einem laufenden Pod entfernen:
+```
+kubectl exec -n readiness-<dein-name> <pod-name> -- rm /usr/share/nginx/html/ready
+```
+
+Nach ~10 Sekunden:
+```
+kubectl get pods -n readiness-<dein-name>
+kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
+```
+
+**Was passiert:**
+```
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-readiness-95cc7554d-4kvsg   0/1     Running   0          90s   <- NotReady
+nginx-readiness-95cc7554d-89zr7   1/1     Running   0          90s
+nginx-readiness-95cc7554d-8mrf7   1/1     Running   0          90s
+
+NAME                  ENDPOINTS                           AGE
+nginx-readiness-svc   10.108.0.22:8080,10.108.1.48:8080   91s
+```
+
+**Wichtig:** `RESTARTS: 0` — der Pod wird **nicht neu gestartet**.  
+Er bekommt nur keinen Traffic mehr, laeuft aber weiter.
+
+---
+
+### Aufraeumen
+
+```
+kubectl delete namespace readiness-<dein-name>
+```
+
+---
+
+### Zusammenfassung
+
+| Was passiert | Ergebnis |
+|-------------|---------|
+| Probe schlaegt fehl (404) | Pod = NotReady, kein Endpoint im Service |
+| Probe erfolgreich (200) | Pod = Ready, Endpoint im Service |
+| Probe schlaegt wieder fehl | Pod aus Endpoints entfernt, **kein Neustart** |
+| Service | Routet Traffic nur zu Ready-Pods |
+
+Die Readiness Probe schuetzt andere Pods und Nutzer davor, Anfragen an einen  
+Pod zu senden, der noch nicht (oder nicht mehr) bereit ist sie zu verarbeiten.
+
+### Taints / Toleratioins
+
+
+### Taints 
+
+```
+Taints schliessen auf einer Node alle Pods aus, die nicht bestimmte tolerations haben:
+
+Möglichkeiten:
+
+o Sie werden nicht gescheduled - NoSchedule 
+o Sie werden nicht executed - NoExecute 
+o Sie werden möglichst nicht gescheduled. - PreferNoSchedule 
+
+```
+
+### Tolerations 
+
+```
+Tolerations werden auf Pod-Ebene vergeben: 
+tolerations: 
+
+Ein Pod kann (wenn es auf einem Node taints gibt), nur 
+gescheduled bzw. ausgeführt werden, wenn er die 
+Labels hat, die auch als
+Taints auf dem Node vergeben sind.
+```
+
+### Walkthrough  
+
+#### Step 1: Cordon the other nodes - scheduling will not be possible there 
+
+```
+## Cordon nodes n11 and n111 
+## You will see a taint here 
+kubectl cordon n11
+kubectl cordon n111
+kubectl describe n111 | grep -i taint 
+```
+
+
+
+#### Step 2: Set taint on first node 
+
+```
+kubectl taint nodes n1 gpu=true:NoSchedule
+```
+
+### Step 3
+
+```
+cd 
+mkdir -p manifests
+cd manifests 
+mkdir tainttest 
+cd tainttest 
+nano 01-no-tolerations.yml
+```
+
+```
+##vi 01-no-tolerations.yml 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-test-no-tol
+  labels:
+    env: test-env
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.21
+```
+
+```
+kubectl apply -f . 
+kubectl get po nginx-test-no-tol
+kubectl get describe nginx-test-no-tol
+```
+
+### Step 4:
+
+```
+## vi 02-nginx-test-wrong-tol.yml 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-test-wrong-tol
+  labels:
+    env: test-env
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+  tolerations:
+  - key: "cpu"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"
+```
+
+```
+kubectl apply -f .
+kubectl get po nginx-test-wrong-tol
+kubectl describe po nginx-test-wrong-tol
+```
+
+### Step 5:
+
+```
+## vi 03-good-tolerations.yml 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-test-good-tol
+  labels:
+    env: test-env
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+  tolerations:
+  - key: "gpu"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"
+```
+
+```
+kubectl apply -f .
+kubectl get po nginx-test-good-tol
+kubectl describe po nginx-test-good-tol
+```
+
+#### Taints rausnehmen 
+
+```
+kubectl taint nodes n1 gpu:true:NoSchedule-
+```
+
+#### uncordon other nodes 
+
+```
+kubectl uncordon n11
+kubectl uncordon n111
+```
+
+### References 
+  
+  * [Doku Kubernetes Taints and Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
+  * https://blog.kubecost.com/blog/kubernetes-taints/
+
+## Installation mit microk8s
+
+### Schritt 1: auf 3 Maschinen mit Ubuntu 24.04LTS
+
+
+### Walkthrough
+
+```
+sudo snap install microk8s --classic
+## Important enable dns // otherwice not dns lookup is possible 
+microk8s enable dns 
+microk8s status
+
+## Execute kubectl commands like so 
+microk8s kubectl
+microk8s kubectl cluster-info
+
+## Make it easier with an alias 
+echo "alias kubectl='microk8s kubectl'" >> ~/.bashrc
+source ~/.bashrc
+kubectl
+
+```
+### Working with snaps 
+
+```
+snap info microk8s 
+
+```
+
+### Ref:
+
+  * https://microk8s.io/docs/setting-snap-channel
+
+### Schritt 2: cluster - node2 + node3 einbinden - master ist node 1
+
+
+### Walkthrough 
+
+```
+## auf master (jeweils für jedes node neu ausführen)
+microk8s add-node
+
+## dann auf jeweiligem node vorigen Befehl der ausgegeben wurde ausführen
+## Kann mehr als 60 sekunden dauern ! Geduld...Geduld..Geduld 
+##z.B. -> ACHTUNG evtl. IP ändern 
+microk8s join 10.128.63.86:25000/567a21bdfc9a64738ef4b3286b2b8a69
+
+```
+
+### Auf einem Node addon aktivieren z.B. ingress
+
+```
+gucken, ob es auf dem anderen node auch aktiv ist. 
+```
+
+### Add Node only as Worker-Node 
+
+```
+microk8s join 10.135.0.15:25000/5857843e774c2ebe368e14e8b95bdf80/9bf3ceb70a58 --worker
+Contacting cluster at 10.135.0.15
+
+root@n41:~# microk8s status
+This MicroK8s deployment is acting as a node in a cluster.
+Please use the master node.
+```
+
+
+
+### Ref:
+
+  * https://microk8s.io/docs/high-availability
+
+### Schritt 3: Remote Verbindung einrichten
+
+
+### Walkthrough 
+
+```
+## auf master (jeweils für jedes node neu ausführen)
+microk8s add-node
+
+## dann auf jeweiligem node vorigen Befehl der ausgegeben wurde ausführen
+## Kann mehr als 60 sekunden dauern ! Geduld...Geduld..Geduld 
+##z.B. -> ACHTUNG evtl. IP ändern 
+microk8s join 10.128.63.86:25000/567a21bdfc9a64738ef4b3286b2b8a69
+
+```
+
+### Auf einem Node addon aktivieren z.B. ingress
+
+```
+gucken, ob es auf dem anderen node auch aktiv ist. 
+```
+
+### Add Node only as Worker-Node 
+
+```
+microk8s join 10.135.0.15:25000/5857843e774c2ebe368e14e8b95bdf80/9bf3ceb70a58 --worker
+Contacting cluster at 10.135.0.15
+
+root@n41:~# microk8s status
+This MicroK8s deployment is acting as a node in a cluster.
+Please use the master node.
+```
+
+
+
+### Ref:
+
+  * https://microk8s.io/docs/high-availability
+
+## Installation mit kubeadm
+
+### Schritt für Schritt mit kubeadm
+
+
+### Version 
+
+  * Ubuntu 20.04 LTS
+  * 1 control plane und 3 worker nodes 
+
+### Done for you (for 4 Servers)
+
+  * Servers are setup:
+    * ssh-running
+    * kubeadm, kubelet, kubectl installed
+    * containerd - runtime installed 
+
+  * Installed on all nodes (with cloud-init)
+
+```
+##!/bin/bash 
+
+groupadd sshadmin
+USERS="mysupersecretuser"
+SUDO_USER="mysupersecretuser"
+PASS="yoursupersecretpass"
+for USER in $USERS
+do
+  echo "Adding user $USER"
+  useradd -s /bin/bash --create-home $USER
+  usermod -aG sshadmin $USER
+  echo "$USER:$PASS | chpasswd
+done
+
+## We can sudo with $SUDO_USER
+usermod -aG sudo $SUDO_USER
+
+## 20.04 and 22.04 this will be in the subfolder
+if [ -f /etc/ssh/sshd_config.d/50-cloud-init.conf ]
+then
+  sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/g" /etc/ssh/sshd_config.d/50-cloud-init.conf
+fi
+
+### both is needed 
+sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/g" /etc/ssh/sshd_config
+
+usermod -aG sshadmin root
+
+## TBD - Delete AllowUsers Entries with sed 
+## otherwice we cannot login by group 
+
+echo "AllowGroups sshadmin" >> /etc/ssh/sshd_config 
+systemctl reload sshd
+
+## Now let us do some generic setup
+echo "Installing kubeadm kubelet kubectl"
+
+#### A lot of stuff needs to be done here
+#### https://www.linuxtechi.com/install-kubernetes-on-ubuntu-22-04/
+
+## 1. no swap please
+swapoff -a
+sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
+
+## 2. Loading necessary modules
+echo "overlay" >> /etc/modules-load.d/containerd.conf
+echo "br_netfilter" >> /etc /modules-load.d/containerd.conf
+modprobe overlay
+modprobe br_netfilter
+
+## 3. necessary kernel settings
+echo "net.ipv4.ip_forward = 1" >> /etc/sysctl.d/kubernetes.conf
+sysctl --system
+
+## 4. Update the meta-information
+apt-get -y update
+
+## 5. Installing container runtime
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmour -o /etc/apt/trusted.gpg.d/docker.add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"       apt-get install -y containerd.io
+
+## 6. Configure containerd
+containerd config default > /etc/containerd/config.toml
+sed -i 's/SystemdCgroup \= false/SystemdCgroup \= true/g' /etc/containerd/config.toml
+systemctl restart containerd
+systemctl enable containerd
+
+## 7. Add Kubernetes Repository for Kubernetes
+mkdir -m 755 /etc/apt/keyrings
+apt-get install -y apt-transport-https ca-certificates curl gpg
+curl -fsSL https://pkgs.k8s.io/core:/stable:/$K8S_VERSION/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/$K8S_VERSI                                                                                                               # 8. Install kubectl kubeadm kubectl
+apt-get -y update
+apt-get install -y kubelet kubeadm kubectl
+apt-mark hold -y kubelet kubeadm kubectl
+
+## 9. Install helm
+snap install helm --classic
+
+## Installing nfs-common
+apt-get -y install nfs-common
+```
+
+
+### Prerequisites 
+
+  * 4 Servers setup and reachable through ssh.
+  * user: 11trainingdo
+  * pass: PLEASE ask your instructor 
+
+
+```
+## Important - Servers are not reachable through
+## Domain !! Only IP. 
+controlplane.tln<nr>.t3isp.de 
+worker1.tln<nr>.do.t3isp.de
+worker2.tln<nr>.do.t3isp.de
+worker3.tln<nr>.do.t3isp.de
+```
+
+### Step 1: Setup controlnode (login through ssh) 
+
+```
+## This CIDR is the recommendation for calico
+## Other CNI's might be different 
+CLUSTER_CIDR="192.168.0.0/16"
+
+kubeadm init --pod-network-cidr=$CLUSTER_CIDR && \
+  mkdir -p /root/.kube && \
+  cp -i /etc/kubernetes/admin.conf /root/.kube/config && \
+  chown $(id -u):$(id -g) /root/.kube/config && \
+  cp -i /root/.kube/config /tmp/config.kubeadm && \
+  chmod o+r /tmp/config.kubeadm 
+```
+
+```
+## Copy output of join (needed for workers) 
+## e.g. 
+kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
+        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
+```
+
+### Step 2: Setup worker1 - node (login through ssh) 
+
+```
+## use join command from Step 1:
+kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
+        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
+```
+
+### Step 3: Setup worker2 - node (login through ssh) 
+
+```
+## use join command from Step 1:
+kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
+        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
+```
+
+### Step 4: Setup worker3 - node (login through ssh) 
+
+```
+## use join command from Step 1:
+kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
+        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
+```
+
+### Step 5: CNI-Setup (calico) on controlnode (login through ssh) 
+
+```
+kubectl get nodes 
+```
+
+```
+## Output
+root@controlplane:~# kubectl get nodes
+NAME           STATUS     ROLES           AGE     VERSION
+controlplane   NotReady   control-plane   6m27s   v1.28.6
+worker1        NotReady   <none>          3m18s   v1.28.6
+worker2        NotReady   <none>          2m10s   v1.28.6
+worker3        NotReady   <none>          60s     v1.28.6
+```
+
+```
+## Installing calico CNI 
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/tigera-operator.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/custom-resources.yaml
+kubectl get ns
+kubectl -n calico-system get all
+kubectl -n calico-system get pods -o wide -w 
+```
+
+```
+## After if all pods are up and running -> CTRL + C
+```
+
+```
+kubectl -n calico-system get pods -o wide
+## all nodes should be ready now 
+kubectl get nodes -o wide 
+```
+
+```
+## Output
+root@controlplane:~# kubectl get nodes
+NAME           STATUS   ROLES           AGE    VERSION
+controlplane   Ready    control-plane   14m    v1.28.6
+worker1        Ready    <none>          11m    v1.28.6
+worker2        Ready    <none>          10m    v1.28.6
+worker3        Ready    <none>          9m9s   v1.28.6
+```
+
+### Do it with ansible 
+
+  * https://spacelift.io/blog/ansible-kubernetes
+
+## Tipps & Tricks
+
+### Pods bleiben im terminate-mode stehen
+
+
+Ein Pod hängt in Terminierung meist aus folgenden Gründen:
+
+### Häufigste Ursachen:
+
+**1. Graceful Shutdown Timeout**
+- Container reagiert nicht auf SIGTERM
+- Nach `terminationGracePeriodSeconds` (default 30s) wird SIGKILL gesendet
+- Check: `kubectl describe pod <pod>` → Events
+
+**2. Finalizers blockieren**
+```bash
+kubectl get pod <pod> -o yaml | grep finalizers -A 5
+```
+Manuelle Entfernung (Notfall):
+```bash
+kubectl patch pod <pod> -p '{"metadata":{"finalizers":null}}'
+```
+
+**3. PreStop Hook hängt**
+- Zählt zur Grace Period
+- Hook-Fehler blockiert Terminierung
+
+**4. Volume Unmount Problem**
+- Node kann Volume nicht freigeben
+- Oft bei NFS/CSI-Storage
+
+**5. Node NotReady**
+- Kubelet antwortet nicht
+- Pod bleibt in Terminating bis Node zurück oder nach ~5min force-deleted
+
+### Quick Fix:
+```bash
+## Force delete (wenn nichts anderes hilft)
+kubectl delete pod <pod> --grace-period=0 --force
+```
+
+**Debug-Befehle:**
+```bash
+kubectl get pod <pod> -o yaml
+kubectl describe pod <pod>
+kubectl logs <pod> --previous
+```
+
+### Was sind finalizer 
+
+  * Finalizers sind Strings im metadata.finalizers-Array eines Pods, die verhindern, dass Kubernetes das Objekt vollständig löscht, bis alle Finalizer entfernt wurden.
+
+```
+Bei kubectl delete pod setzt Kubernetes nur metadata.deletionTimestamp
+Pod geht in Status Terminating
+Controller/Operator mit zuständigem Finalizer führt Cleanup aus
+Controller entfernt seinen Finalizer aus dem Array
+Erst wenn Array leer → vollständige Löschung
+```
+
+### Probleme mit Volumes 
+
+**VolumeAttachment-Objekt** (separates K8s-Objekt):
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: VolumeAttachment
+metadata:
+  finalizers:
+  - external-attacher/csi-driver-name  # <-- Hier ist der Finalizer
+spec:
+  attacher: csi-driver
+  nodeName: worker-1
+  source:
+    persistentVolumeName: pvc-xyz
+```
+
+**Pod-Objekt** hat normalerweise **keine Volume-Finalizer**:
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  finalizers: []  # Meist leer oder mit anderen Finalizern
+```
+
+### Warum Pods trotzdem bei Volumes hängen:
+
+1. **Kubelet wartet** auf erfolgreiches Volume-Unmount (nicht Finalizer-basiert)
+2. **VolumeAttachment-Finalizer** verhindert Detach vom Node
+3. **Node nicht erreichbar** → Kubelet kann nicht unmounten
+4. **CSI-Driver-Probleme** → external-attacher kann Finalizer nicht clearen
+
+### Typisches Problem-Szenario:
+
+```bash
+## Pod bleibt Terminating
+kubectl get pod -o yaml
+## deletionTimestamp gesetzt, aber keine Volume-Finalizer
+
+## VolumeAttachment existiert noch
+kubectl get volumeattachment
+## Hat Finalizer vom CSI-Driver
+```
+
+**Force-Delete** hilft hier nicht beim Volume-Problem, sondern man muss das VolumeAttachment-Objekt oder den Node-Status addressieren.
+
+## Datenbanken
+
+### MariaDB Operator
+
+  * https://github.com/mariadb-operator/mariadb-operator
+
+### HA mit dem Postgres Operator -> cloudnativePG umsetzen
+
+
+### Vorteile:
+
+  * Unter der Schirmherrschaft der Linux Foundation
+  * Alle Komponenten auch für HA sind bereits nativ implentiert 
+
+### Installation über Helm-Chart 
+
+  * Raussuchen aus artifacthub.io
+
+### Wie bauen wir jetzt ein HA-Cluster 
+
+```
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-ha
+spec:
+  instances: 3
+  storage:
+    size: 10Gi
+  postgresql:
+    parameters:
+      shared_buffers: "256MB"
+      max_connections: "100"
+  backup:
+    barmanObjectStore:
+      destinationPath: "s3://pg-backups/"
+```
+
+  * eine Instanz ist RW
+  * die beiden anderen Instanzen sind ro (das wird über die Service geschlüsselt)
+
+### Mit Synchronisierung zumindest auf eine Replica 
+
+  * Stichwort: minSyncReplicas (damit ist erst erfolgreich geschrieben, wenn das erfüllt ist und dann wir das auch erst an den Client gemeldet
+
+```
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-ha
+  namespace: postgres
+spec:
+  instances: 3
+
+  # Synchrone Replikation – kein Datenverlust bei Failover
+  minSyncReplicas: 1
+  maxSyncReplicas: 2
+
+  storage:
+    size: 10Gi
+    storageClass: do-block-storage
+
+  postgresql:
+    parameters:
+      shared_buffers: "256MB"
+      max_connections: "100"
+      wal_level: "replica"
+
+  # Pods auf verschiedene Nodes verteilen
+  affinity:
+    topologyKey: kubernetes.io/hostname
+```
+  
+
+### Was ist das für eine Lösung 
+
+  * Active / Standby 
+
+### Graph-Datenbank neo4j installieren mit helm
+
+
+### Community Version mit normalen Helm-Chart installieren 
+
+ * https://artifacthub.io/packages/helm/neo4j-helm-charts/neo4j
+
+#### Für den Zugriff von aussen 
+
+  *  Reverse Proxy installieren [Chart im Internet](https://artifacthub.io/packages/helm/neo4j-helm-charts/neo4j-reverse-proxy)
+
+```
+## ingress-values.yaml
+reverseProxy:
+  serviceName: "my-neo4j-admin"   # Name des Neo4j-Admin-Service
+ingress:
+  enabled: true
+  className: traefik
+  tls:
+    enabled: true
+    config:
+      - secretName: neo4j-tls
+        hosts:
+          - neo4j.example.com
+```
+
+```
+helm install neo4j-rp neo4j/neo4j-reverse-proxy -f ingress-values.yaml
+```
+
+### Enterprise Version 
+
+  * Abweichende Werte in den values, aber ansonsten wie community
+
+```
+## enterprise-values.yaml
+neo4j:
+  name: my-neo4j
+  password: "sicheres-passwort"
+  edition: "enterprise"
+  acceptLicenseAgreement: "yes"   # oder "eval" für Evaluierung
+  resources:
+    cpu: "2"
+    memory: "4Gi"
+
+volumes:
+  data:
+    mode: defaultStorageClass
+    defaultStorageClass:
+      requests:
+        storage: 20Gi
+```
+
+### Graph-Datenbank neo4j Cluster mit Operator installieren
+
+  * https://github.com/neo4j-partners/neo4j-kubernetes-operator/blob/main/examples/clusters/multi-server-cluster.yaml
+
+## Kubernetes Netzwerk (Antrea / NSX)
+
+### Netzwerkspezialität bei NSX mit Antrea
+
+
+<img width="914" height="299" alt="image" src="https://github.com/user-attachments/assets/7d17926e-6cd4-461d-9f9d-81505943884a" />
+
+### Besonderheit Netzwerk 
+
+  * Dann kannst direkt von anderen VM's in ESXi in einen Pod reinrouten
+  * Eine VM kann einen Pod im Kubernetes Cluster über sein Pod-IP direkt erreichen
+
+### Konsequenz des Netzwerkaufbau 
+
+  * Range für Pods (IP-Range) -> Cluster CIDR, darf nicht schon nsx verwendet worden sein
+
+
+
+## Kubernetes Perfomance
+
+### Heap analyse
+
+
+```
+4. Heap memory analyse 
+
+## JVM-Beispiel: Direkt im Container
+kubectl exec -it <pod> -- jmap -heap <pid>
+kubectl exec -it <pod> -- jstat -gc <pid> 1000
+
+## Oder Metriken exportieren
+## - JMX Exporter für JVM
+## - Prometheus + Grafana für Visualisierung
+## - /actuator/metrics (Spring Boot)
+
+## zu viel speicher 
+kubectl top pods 
+
+## OOM killer 
+kubectl describe po <pod-name>
+
+## Crashed 
+## OOMKilled Pods finden
+kubectl get pods -A -o json | \
+jq '.items[] | select(.status.containerStatuses[].lastState.terminated.reason=="OOMKilled")'
+
+## CPU-Throttling Events
+kubectl get events -A --field-selector reason=FailedScheduling
+
+## Pods ohne Limits (gefährlich!)
+kubectl get pods -A -o json | \
+jq '.items[] | select(.spec.containers[].resources.limits==null)'
+```
 
 ## Kubernetes Monitoring (checkmk)
 
@@ -15442,1307 +16743,6 @@ In der gleichen Regel unter **"Standard settings for all endpoints"**:
 Die Regel wieder loeschen:
 
 **Setup → Check HTTP web service** → Regel loeschen → Activate changes
-
-## Kubernetes Perfomance
-
-### Heap analyse
-
-
-```
-4. Heap memory analyse 
-
-## JVM-Beispiel: Direkt im Container
-kubectl exec -it <pod> -- jmap -heap <pid>
-kubectl exec -it <pod> -- jstat -gc <pid> 1000
-
-## Oder Metriken exportieren
-## - JMX Exporter für JVM
-## - Prometheus + Grafana für Visualisierung
-## - /actuator/metrics (Spring Boot)
-
-## zu viel speicher 
-kubectl top pods 
-
-## OOM killer 
-kubectl describe po <pod-name>
-
-## Crashed 
-## OOMKilled Pods finden
-kubectl get pods -A -o json | \
-jq '.items[] | select(.status.containerStatuses[].lastState.terminated.reason=="OOMKilled")'
-
-## CPU-Throttling Events
-kubectl get events -A --field-selector reason=FailedScheduling
-
-## Pods ohne Limits (gefährlich!)
-kubectl get pods -A -o json | \
-jq '.items[] | select(.spec.containers[].resources.limits==null)'
-```
-
-## Kubernetes QoS / HealthChecks / Live / Readiness
-
-### Quality of Service - evict pods
-
-
-### Die Class wird auf Basis der Limits und Requests der Container vergeben
-
-```
-Request: Definiert wieviel ein Container mindestens braucht (CPU,memory)
-Limit: Definiert, was ein Container maximal braucht.
-
-in spec.containers.resources 
-kubectl explain pod.spec.containers.resources
-
-```
-
-### Art der Typen: 
-
-  * Guaranteed
-  * Burstable
-  * BestEffort 
-
-### Wie werden die Pods evicted 
-
-  * Das wird in der folgenden Reihenfolge gemacht: Zu erst alle BestEffort, dann burstable und zum Schluss Guaranteed
-
-### Guaranteed 
-
-```
-Type: Guaranteed:
-https://kubernetes.io/docs/tasks/configure-pod-container/quality-service-pod/#create-a-pod-that-gets-assigned-a-qos-class-of-guaranteed
-
-set when limit equals request
-(request: das braucht er,
-limit: das braucht er maximal) 
-
-Garantied ist die höchste Stufe und diese werden bei fehlenden Ressourcen 
-als letztes "evicted"
-```
-
-### Guaranteed Exercise 
-
-```
-cd
-mkdir -p manifests
-cd manifests
-mkdir qos
-cd qos
-nano 01-pod.yaml
-```
-
-
-```
-apiVersion: v1
-
-kind: Pod
-metadata:
-  name: qos-demo
-spec:
-  containers:
-  - name: qos-demo-ctr
-    image: nginx
-    resources:
-      limits:
-        memory: "200Mi"
-        cpu: "700m"
-
-      requests:
-        memory: "200Mi"
-        cpu: "700m"
-```
-
-
-
-```
-kubectl apply -f .
-kubectl describe po qos-demo 
-```
-
-### Risiko Guaranteed
-
-
- * Limit: CPU: Diese wird maximal zur Verfügung gestellt
- * Limit: Memory: Wenn die Anwendung das Limit überschreitet, greift der OOM-Killer (Out of Memory Killer)
- * Wenn Limit Memory: Dann auch dafür sorgen, dass das laufende Programme selbst auch eine Speichergrenze
-   * Java-Programm ohne Speichergrenze oder zu hoher Speichergrenze 
-
-
-### Burstable 
-
-
-* At least one Container in the Pod has a memory or CPU request or limit
-
-```
-cd
-mkdir -p manifests
-cd manifests
-mkdir burstable
-cd burstable
-```
-
-```
-nano 01-pod.yaml
-```
-
-
-```
-apiVersion: v1
-kind: Pod
-metadata:
-  name: qos-burstable
-spec:
-  containers:
-  - name: qos-demo-2-ctr
-    image: nginx
-    resources:
-      limits:
-        memory: "200Mi"
-      requests:
-        memory: "100Mi"
-```
-
-```
-kubectl apply -f .
-kubectl describe po qos-burstable
-```
-
-### BestEffort
-
-  * gar keine Limits und Requests gesetzt (bitte nicht machen)
-
-
-### LiveNess/Readiness - Probe / HealthChecks
-
-
-
-### Übung 1: Liveness (command) 
-
-```
-What does it do ? 
- 
-* At the beginning pod is ready (first 30 seconds)
-* Check will be done after 5 seconds of pod being startet
-* Check will be done periodically every 5 seconds and will check
-  * for /tmp/healthy
-  * if file is there will return: 0 
-  * if file is not there will return: 1 
-* After 30 seconds container will be killed
-* After 35 seconds container will be restarted
-```
-
-```bash
-cd
-mkdir -p manifests/probes
-cd manifests/probes 
-nano 01-pod-liveness-command.yml 
-```
-
-```bash 
-apiVersion: v1
-kind: Pod
-metadata:
-  labels:
-    test: liveness
-  name: liveness-exec
-spec:
-  containers:
-  - name: liveness
-    image: k8s.gcr.io/busybox
-    args:
-    - /bin/sh
-    - -c
-    - touch /tmp/healthy; sleep 30; rm -f /tmp/healthy; sleep 600
-    livenessProbe:
-      exec:
-        command:
-        - cat
-        - /tmp/healthy
-      initialDelaySeconds: 5
-      periodSeconds: 5
-```
-
-```
-## apply and test 
-kubectl apply -f .
-kubectl describe -l test=liveness pods | grep -A  40 Events
-sleep 30
-kubectl describe -l test=liveness pods | grep -A  40 Events
-sleep 5
-kubectl describe -l test=liveness pods | grep -A  40 Events
-
-```
-
-```
-## cleanup
-kubectl delete -f .
- 
-``` 
-
-### Übung 2: Liveness Probe (HTTP)
-
-```
-## Step 0: Understanding Prerequisite:
-This is how this image works:
-## after 10 seconds it returns code 500 
-http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-    duration := time.Now().Sub(started)
-    if duration.Seconds() > 10 {
-        w.WriteHeader(500)
-        w.Write([]byte(fmt.Sprintf("error: %v", duration.Seconds())))
-    } else {
-        w.WriteHeader(200)
-        w.Write([]byte("ok"))
-    }
-})
-```
-
-```
-## Step 1: Pod  - manifest 
-## vi 02-pod-liveness-http.yml
-## status-code >=200 and < 400 o.k. 
-## else failure 
-apiVersion: v1
-kind: Pod
-metadata:
-  labels:
-    test: liveness
-  name: liveness-http
-spec:
-  containers:
-  - name: liveness
-    image: k8s.gcr.io/liveness
-    args:
-    - /server
-    livenessProbe:
-      httpGet:
-        path: /healthz
-        port: 8080
-        httpHeaders:
-        - name: Custom-Header
-          value: Awesome
-      initialDelaySeconds: 3
-      periodSeconds: 3
-```
-
-```
-## Step 2: apply and test
-kubectl apply -f 02-pod-liveness-http.yml
-## after 10 seconds port should have been started 
-sleep 10 
-kubectl describe pod liveness-http
-
-```
-
-
-### Reference:
- 
-   * https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
-
-### Uebung: Readiness Probe mit HTTP
-
-
-### Hintergrund
-
-Die Readiness Probe entscheidet, ob ein Pod **Traffic empfangen darf**.  
-Solange die Probe fehlschlaegt, entfernt Kubernetes den Pod aus den Service-Endpoints.
-
-| Probe | Was passiert bei Fehler? | Pod wird neu gestartet? |
-|-------|--------------------------|------------------------|
-| Readiness | Pod bekommt keinen Traffic | Nein |
-| Liveness | Pod wird neu gestartet | Ja |
-
-In dieser Uebung prueft die Readiness Probe per HTTP ob die Datei `/ready`  
-im nginx-Webroot existiert. Ist sie nicht da → 404 → Pod NotReady → kein Traffic.
-
----
-
-### Schritt 1: Vorbereitung
-
-```
-cd
-mkdir -p manifests
-cd manifests
-mkdir 03c-readiness-probe
-cd 03c-readiness-probe
-```
-
----
-
-### Schritt 2: Deployment erstellen
-
-```
-nano 01-deploy.yml
-```
-
-```
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nginx-readiness
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: nginx-readiness
-  template:
-    metadata:
-      labels:
-        app: nginx-readiness
-    spec:
-      securityContext:
-        fsGroup: 101
-      containers:
-      - name: nginx
-        image: nginxinc/nginx-unprivileged:1.28
-        ports:
-        - containerPort: 8080
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8080
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          failureThreshold: 2
-        volumeMounts:
-        - name: webroot
-          mountPath: /usr/share/nginx/html
-      volumes:
-      - name: webroot
-        emptyDir: {}
-```
-
----
-
-### Schritt 3: Service erstellen
-
-```
-nano 02-service.yml
-```
-
-```
-apiVersion: v1
-kind: Service
-metadata:
-  name: nginx-readiness-svc
-spec:
-  selector:
-    app: nginx-readiness
-  ports:
-  - port: 80
-    targetPort: 8080
-```
-
----
-
-### Schritt 4: Deployen
-
-```
-kubectl create namespace readiness-<dein-name>
-kubectl apply -f . -n readiness-<dein-name>
-```
-
----
-
-### Schritt 5: Pods beobachten — alle sind 0/1
-
-```
-kubectl get pods -n readiness-<dein-name>
-```
-
-**Erwartete Ausgabe:**
-```
-NAME                              READY   STATUS    RESTARTS   AGE
-nginx-readiness-95cc7554d-4kvsg   0/1     Running   0          12s
-nginx-readiness-95cc7554d-89zr7   0/1     Running   0          12s
-nginx-readiness-95cc7554d-8mrf7   0/1     Running   0          12s
-```
-
-Die Pods laufen, aber sind **nicht ready** — die HTTP-Probe bekommt noch 404.
-
----
-
-### Schritt 6: Probe-Fehler ansehen
-
-```
-kubectl describe pod -l app=nginx-readiness -n readiness-<dein-name>
-```
-
-In den Events steht:
-```
-Warning  Unhealthy  kubelet  Readiness probe failed: HTTP probe failed with statuscode: 404
-```
-
-Und in den Conditions:
-```
-Ready             False
-ContainersReady   False
-```
-
----
-
-### Schritt 7: Service hat keine Endpoints
-
-```
-kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
-```
-
-**Erwartete Ausgabe:**
-```
-NAME                  ENDPOINTS   AGE
-nginx-readiness-svc               30s
-```
-
-Kein Pod bekommt Traffic — das ist das Wirkprinzip der Readiness Probe.
-
----
-
-### Schritt 8: Einen Pod "bereit machen"
-
-Einen Pod-Namen merken:
-```
-kubectl get pods -n readiness-<dein-name>
-```
-
-Die Datei `/ready` im Webroot anlegen — nginx antwortet jetzt mit 200:
-```
-kubectl exec -n readiness-<dein-name> <pod-name> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
-```
-
-Nach ~10 Sekunden prueft die Probe erneut:
-```
-kubectl get pods -n readiness-<dein-name>
-```
-
-**Erwartete Ausgabe:**
-```
-NAME                              READY   STATUS    RESTARTS   AGE
-nginx-readiness-95cc7554d-4kvsg   1/1     Running   0          45s
-nginx-readiness-95cc7554d-89zr7   0/1     Running   0          45s
-nginx-readiness-95cc7554d-8mrf7   0/1     Running   0          45s
-```
-
-Und der Service hat jetzt genau einen Endpoint:
-```
-kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
-```
-
-```
-NAME                  ENDPOINTS           AGE
-nginx-readiness-svc   10.108.0.240:8080   46s
-```
-
----
-
-### Schritt 9: Alle Pods ready machen
-
-Fuer die anderen zwei Pods ebenfalls die Datei anlegen:
-```
-kubectl exec -n readiness-<dein-name> <pod-name-2> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
-kubectl exec -n readiness-<dein-name> <pod-name-3> -- sh -c 'echo ok > /usr/share/nginx/html/ready'
-```
-
-```
-kubectl get pods -n readiness-<dein-name>
-kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
-```
-
-**Erwartete Ausgabe:**
-```
-NAME                              READY   STATUS    RESTARTS   AGE
-nginx-readiness-95cc7554d-4kvsg   1/1     Running   0          70s
-nginx-readiness-95cc7554d-89zr7   1/1     Running   0          70s
-nginx-readiness-95cc7554d-8mrf7   1/1     Running   0          70s
-
-NAME                  ENDPOINTS                                             AGE
-nginx-readiness-svc   10.108.0.22:8080,10.108.0.240:8080,10.108.1.48:8080   71s
-```
-
-Alle 3 Pods sind ready — alle 3 sind im Service.
-
----
-
-### Schritt 10: Pod waehrend Betrieb "krank machen"
-
-Datei aus einem laufenden Pod entfernen:
-```
-kubectl exec -n readiness-<dein-name> <pod-name> -- rm /usr/share/nginx/html/ready
-```
-
-Nach ~10 Sekunden:
-```
-kubectl get pods -n readiness-<dein-name>
-kubectl get endpoints nginx-readiness-svc -n readiness-<dein-name>
-```
-
-**Was passiert:**
-```
-NAME                              READY   STATUS    RESTARTS   AGE
-nginx-readiness-95cc7554d-4kvsg   0/1     Running   0          90s   <- NotReady
-nginx-readiness-95cc7554d-89zr7   1/1     Running   0          90s
-nginx-readiness-95cc7554d-8mrf7   1/1     Running   0          90s
-
-NAME                  ENDPOINTS                           AGE
-nginx-readiness-svc   10.108.0.22:8080,10.108.1.48:8080   91s
-```
-
-**Wichtig:** `RESTARTS: 0` — der Pod wird **nicht neu gestartet**.  
-Er bekommt nur keinen Traffic mehr, laeuft aber weiter.
-
----
-
-### Aufraeumen
-
-```
-kubectl delete namespace readiness-<dein-name>
-```
-
----
-
-### Zusammenfassung
-
-| Was passiert | Ergebnis |
-|-------------|---------|
-| Probe schlaegt fehl (404) | Pod = NotReady, kein Endpoint im Service |
-| Probe erfolgreich (200) | Pod = Ready, Endpoint im Service |
-| Probe schlaegt wieder fehl | Pod aus Endpoints entfernt, **kein Neustart** |
-| Service | Routet Traffic nur zu Ready-Pods |
-
-Die Readiness Probe schuetzt andere Pods und Nutzer davor, Anfragen an einen  
-Pod zu senden, der noch nicht (oder nicht mehr) bereit ist sie zu verarbeiten.
-
-### Taints / Toleratioins
-
-
-### Taints 
-
-```
-Taints schliessen auf einer Node alle Pods aus, die nicht bestimmte tolerations haben:
-
-Möglichkeiten:
-
-o Sie werden nicht gescheduled - NoSchedule 
-o Sie werden nicht executed - NoExecute 
-o Sie werden möglichst nicht gescheduled. - PreferNoSchedule 
-
-```
-
-### Tolerations 
-
-```
-Tolerations werden auf Pod-Ebene vergeben: 
-tolerations: 
-
-Ein Pod kann (wenn es auf einem Node taints gibt), nur 
-gescheduled bzw. ausgeführt werden, wenn er die 
-Labels hat, die auch als
-Taints auf dem Node vergeben sind.
-```
-
-### Walkthrough  
-
-#### Step 1: Cordon the other nodes - scheduling will not be possible there 
-
-```
-## Cordon nodes n11 and n111 
-## You will see a taint here 
-kubectl cordon n11
-kubectl cordon n111
-kubectl describe n111 | grep -i taint 
-```
-
-
-
-#### Step 2: Set taint on first node 
-
-```
-kubectl taint nodes n1 gpu=true:NoSchedule
-```
-
-### Step 3
-
-```
-cd 
-mkdir -p manifests
-cd manifests 
-mkdir tainttest 
-cd tainttest 
-nano 01-no-tolerations.yml
-```
-
-```
-##vi 01-no-tolerations.yml 
-apiVersion: v1
-kind: Pod
-metadata:
-  name: nginx-test-no-tol
-  labels:
-    env: test-env
-spec:
-  containers:
-  - name: nginx
-    image: nginx:1.21
-```
-
-```
-kubectl apply -f . 
-kubectl get po nginx-test-no-tol
-kubectl get describe nginx-test-no-tol
-```
-
-### Step 4:
-
-```
-## vi 02-nginx-test-wrong-tol.yml 
-apiVersion: v1
-kind: Pod
-metadata:
-  name: nginx-test-wrong-tol
-  labels:
-    env: test-env
-spec:
-  containers:
-  - name: nginx
-    image: nginx:latest
-  tolerations:
-  - key: "cpu"
-    operator: "Equal"
-    value: "true"
-    effect: "NoSchedule"
-```
-
-```
-kubectl apply -f .
-kubectl get po nginx-test-wrong-tol
-kubectl describe po nginx-test-wrong-tol
-```
-
-### Step 5:
-
-```
-## vi 03-good-tolerations.yml 
-apiVersion: v1
-kind: Pod
-metadata:
-  name: nginx-test-good-tol
-  labels:
-    env: test-env
-spec:
-  containers:
-  - name: nginx
-    image: nginx:latest
-  tolerations:
-  - key: "gpu"
-    operator: "Equal"
-    value: "true"
-    effect: "NoSchedule"
-```
-
-```
-kubectl apply -f .
-kubectl get po nginx-test-good-tol
-kubectl describe po nginx-test-good-tol
-```
-
-#### Taints rausnehmen 
-
-```
-kubectl taint nodes n1 gpu:true:NoSchedule-
-```
-
-#### uncordon other nodes 
-
-```
-kubectl uncordon n11
-kubectl uncordon n111
-```
-
-### References 
-  
-  * [Doku Kubernetes Taints and Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)
-  * https://blog.kubecost.com/blog/kubernetes-taints/
-
-## Installation mit microk8s
-
-### Schritt 1: auf 3 Maschinen mit Ubuntu 24.04LTS
-
-
-### Walkthrough
-
-```
-sudo snap install microk8s --classic
-## Important enable dns // otherwice not dns lookup is possible 
-microk8s enable dns 
-microk8s status
-
-## Execute kubectl commands like so 
-microk8s kubectl
-microk8s kubectl cluster-info
-
-## Make it easier with an alias 
-echo "alias kubectl='microk8s kubectl'" >> ~/.bashrc
-source ~/.bashrc
-kubectl
-
-```
-### Working with snaps 
-
-```
-snap info microk8s 
-
-```
-
-### Ref:
-
-  * https://microk8s.io/docs/setting-snap-channel
-
-### Schritt 2: cluster - node2 + node3 einbinden - master ist node 1
-
-
-### Walkthrough 
-
-```
-## auf master (jeweils für jedes node neu ausführen)
-microk8s add-node
-
-## dann auf jeweiligem node vorigen Befehl der ausgegeben wurde ausführen
-## Kann mehr als 60 sekunden dauern ! Geduld...Geduld..Geduld 
-##z.B. -> ACHTUNG evtl. IP ändern 
-microk8s join 10.128.63.86:25000/567a21bdfc9a64738ef4b3286b2b8a69
-
-```
-
-### Auf einem Node addon aktivieren z.B. ingress
-
-```
-gucken, ob es auf dem anderen node auch aktiv ist. 
-```
-
-### Add Node only as Worker-Node 
-
-```
-microk8s join 10.135.0.15:25000/5857843e774c2ebe368e14e8b95bdf80/9bf3ceb70a58 --worker
-Contacting cluster at 10.135.0.15
-
-root@n41:~# microk8s status
-This MicroK8s deployment is acting as a node in a cluster.
-Please use the master node.
-```
-
-
-
-### Ref:
-
-  * https://microk8s.io/docs/high-availability
-
-### Schritt 3: Remote Verbindung einrichten
-
-
-### Walkthrough 
-
-```
-## auf master (jeweils für jedes node neu ausführen)
-microk8s add-node
-
-## dann auf jeweiligem node vorigen Befehl der ausgegeben wurde ausführen
-## Kann mehr als 60 sekunden dauern ! Geduld...Geduld..Geduld 
-##z.B. -> ACHTUNG evtl. IP ändern 
-microk8s join 10.128.63.86:25000/567a21bdfc9a64738ef4b3286b2b8a69
-
-```
-
-### Auf einem Node addon aktivieren z.B. ingress
-
-```
-gucken, ob es auf dem anderen node auch aktiv ist. 
-```
-
-### Add Node only as Worker-Node 
-
-```
-microk8s join 10.135.0.15:25000/5857843e774c2ebe368e14e8b95bdf80/9bf3ceb70a58 --worker
-Contacting cluster at 10.135.0.15
-
-root@n41:~# microk8s status
-This MicroK8s deployment is acting as a node in a cluster.
-Please use the master node.
-```
-
-
-
-### Ref:
-
-  * https://microk8s.io/docs/high-availability
-
-## Installation mit kubeadm
-
-### Schritt für Schritt mit kubeadm
-
-
-### Version 
-
-  * Ubuntu 20.04 LTS
-  * 1 control plane und 3 worker nodes 
-
-### Done for you (for 4 Servers)
-
-  * Servers are setup:
-    * ssh-running
-    * kubeadm, kubelet, kubectl installed
-    * containerd - runtime installed 
-
-  * Installed on all nodes (with cloud-init)
-
-```
-##!/bin/bash 
-
-groupadd sshadmin
-USERS="mysupersecretuser"
-SUDO_USER="mysupersecretuser"
-PASS="yoursupersecretpass"
-for USER in $USERS
-do
-  echo "Adding user $USER"
-  useradd -s /bin/bash --create-home $USER
-  usermod -aG sshadmin $USER
-  echo "$USER:$PASS | chpasswd
-done
-
-## We can sudo with $SUDO_USER
-usermod -aG sudo $SUDO_USER
-
-## 20.04 and 22.04 this will be in the subfolder
-if [ -f /etc/ssh/sshd_config.d/50-cloud-init.conf ]
-then
-  sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/g" /etc/ssh/sshd_config.d/50-cloud-init.conf
-fi
-
-### both is needed 
-sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/g" /etc/ssh/sshd_config
-
-usermod -aG sshadmin root
-
-## TBD - Delete AllowUsers Entries with sed 
-## otherwice we cannot login by group 
-
-echo "AllowGroups sshadmin" >> /etc/ssh/sshd_config 
-systemctl reload sshd
-
-## Now let us do some generic setup
-echo "Installing kubeadm kubelet kubectl"
-
-#### A lot of stuff needs to be done here
-#### https://www.linuxtechi.com/install-kubernetes-on-ubuntu-22-04/
-
-## 1. no swap please
-swapoff -a
-sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
-
-## 2. Loading necessary modules
-echo "overlay" >> /etc/modules-load.d/containerd.conf
-echo "br_netfilter" >> /etc /modules-load.d/containerd.conf
-modprobe overlay
-modprobe br_netfilter
-
-## 3. necessary kernel settings
-echo "net.ipv4.ip_forward = 1" >> /etc/sysctl.d/kubernetes.conf
-sysctl --system
-
-## 4. Update the meta-information
-apt-get -y update
-
-## 5. Installing container runtime
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmour -o /etc/apt/trusted.gpg.d/docker.add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"       apt-get install -y containerd.io
-
-## 6. Configure containerd
-containerd config default > /etc/containerd/config.toml
-sed -i 's/SystemdCgroup \= false/SystemdCgroup \= true/g' /etc/containerd/config.toml
-systemctl restart containerd
-systemctl enable containerd
-
-## 7. Add Kubernetes Repository for Kubernetes
-mkdir -m 755 /etc/apt/keyrings
-apt-get install -y apt-transport-https ca-certificates curl gpg
-curl -fsSL https://pkgs.k8s.io/core:/stable:/$K8S_VERSION/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/$K8S_VERSI                                                                                                               # 8. Install kubectl kubeadm kubectl
-apt-get -y update
-apt-get install -y kubelet kubeadm kubectl
-apt-mark hold -y kubelet kubeadm kubectl
-
-## 9. Install helm
-snap install helm --classic
-
-## Installing nfs-common
-apt-get -y install nfs-common
-```
-
-
-### Prerequisites 
-
-  * 4 Servers setup and reachable through ssh.
-  * user: 11trainingdo
-  * pass: PLEASE ask your instructor 
-
-
-```
-## Important - Servers are not reachable through
-## Domain !! Only IP. 
-controlplane.tln<nr>.t3isp.de 
-worker1.tln<nr>.do.t3isp.de
-worker2.tln<nr>.do.t3isp.de
-worker3.tln<nr>.do.t3isp.de
-```
-
-### Step 1: Setup controlnode (login through ssh) 
-
-```
-## This CIDR is the recommendation for calico
-## Other CNI's might be different 
-CLUSTER_CIDR="192.168.0.0/16"
-
-kubeadm init --pod-network-cidr=$CLUSTER_CIDR && \
-  mkdir -p /root/.kube && \
-  cp -i /etc/kubernetes/admin.conf /root/.kube/config && \
-  chown $(id -u):$(id -g) /root/.kube/config && \
-  cp -i /root/.kube/config /tmp/config.kubeadm && \
-  chmod o+r /tmp/config.kubeadm 
-```
-
-```
-## Copy output of join (needed for workers) 
-## e.g. 
-kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
-        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
-```
-
-### Step 2: Setup worker1 - node (login through ssh) 
-
-```
-## use join command from Step 1:
-kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
-        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
-```
-
-### Step 3: Setup worker2 - node (login through ssh) 
-
-```
-## use join command from Step 1:
-kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
-        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
-```
-
-### Step 4: Setup worker3 - node (login through ssh) 
-
-```
-## use join command from Step 1:
-kubeadm join 159.89.99.35:6443 --token rpylp0.rdphpzbavdyx3llz \
-        --discovery-token-ca-cert-hash sha256:05d42f2c051a974a27577270e09c77602eeec85523b1815378b815b64cb99932
-```
-
-### Step 5: CNI-Setup (calico) on controlnode (login through ssh) 
-
-```
-kubectl get nodes 
-```
-
-```
-## Output
-root@controlplane:~# kubectl get nodes
-NAME           STATUS     ROLES           AGE     VERSION
-controlplane   NotReady   control-plane   6m27s   v1.28.6
-worker1        NotReady   <none>          3m18s   v1.28.6
-worker2        NotReady   <none>          2m10s   v1.28.6
-worker3        NotReady   <none>          60s     v1.28.6
-```
-
-```
-## Installing calico CNI 
-kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/tigera-operator.yaml
-kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/custom-resources.yaml
-kubectl get ns
-kubectl -n calico-system get all
-kubectl -n calico-system get pods -o wide -w 
-```
-
-```
-## After if all pods are up and running -> CTRL + C
-```
-
-```
-kubectl -n calico-system get pods -o wide
-## all nodes should be ready now 
-kubectl get nodes -o wide 
-```
-
-```
-## Output
-root@controlplane:~# kubectl get nodes
-NAME           STATUS   ROLES           AGE    VERSION
-controlplane   Ready    control-plane   14m    v1.28.6
-worker1        Ready    <none>          11m    v1.28.6
-worker2        Ready    <none>          10m    v1.28.6
-worker3        Ready    <none>          9m9s   v1.28.6
-```
-
-### Do it with ansible 
-
-  * https://spacelift.io/blog/ansible-kubernetes
-
-## Kubernetes Netzwerk (Antrea / NSX)
-
-### Netzwerkspezialität bei NSX mit Antrea
-
-
-<img width="914" height="299" alt="image" src="https://github.com/user-attachments/assets/7d17926e-6cd4-461d-9f9d-81505943884a" />
-
-### Besonderheit Netzwerk 
-
-  * Dann kannst direkt von anderen VM's in ESXi in einen Pod reinrouten
-  * Eine VM kann einen Pod im Kubernetes Cluster über sein Pod-IP direkt erreichen
-
-### Konsequenz des Netzwerkaufbau 
-
-  * Range für Pods (IP-Range) -> Cluster CIDR, darf nicht schon nsx verwendet worden sein
-
-
-
-## Tipps & Tricks
-
-### Pods bleiben im terminate-mode stehen
-
-
-Ein Pod hängt in Terminierung meist aus folgenden Gründen:
-
-### Häufigste Ursachen:
-
-**1. Graceful Shutdown Timeout**
-- Container reagiert nicht auf SIGTERM
-- Nach `terminationGracePeriodSeconds` (default 30s) wird SIGKILL gesendet
-- Check: `kubectl describe pod <pod>` → Events
-
-**2. Finalizers blockieren**
-```bash
-kubectl get pod <pod> -o yaml | grep finalizers -A 5
-```
-Manuelle Entfernung (Notfall):
-```bash
-kubectl patch pod <pod> -p '{"metadata":{"finalizers":null}}'
-```
-
-**3. PreStop Hook hängt**
-- Zählt zur Grace Period
-- Hook-Fehler blockiert Terminierung
-
-**4. Volume Unmount Problem**
-- Node kann Volume nicht freigeben
-- Oft bei NFS/CSI-Storage
-
-**5. Node NotReady**
-- Kubelet antwortet nicht
-- Pod bleibt in Terminating bis Node zurück oder nach ~5min force-deleted
-
-### Quick Fix:
-```bash
-## Force delete (wenn nichts anderes hilft)
-kubectl delete pod <pod> --grace-period=0 --force
-```
-
-**Debug-Befehle:**
-```bash
-kubectl get pod <pod> -o yaml
-kubectl describe pod <pod>
-kubectl logs <pod> --previous
-```
-
-### Was sind finalizer 
-
-  * Finalizers sind Strings im metadata.finalizers-Array eines Pods, die verhindern, dass Kubernetes das Objekt vollständig löscht, bis alle Finalizer entfernt wurden.
-
-```
-Bei kubectl delete pod setzt Kubernetes nur metadata.deletionTimestamp
-Pod geht in Status Terminating
-Controller/Operator mit zuständigem Finalizer führt Cleanup aus
-Controller entfernt seinen Finalizer aus dem Array
-Erst wenn Array leer → vollständige Löschung
-```
-
-### Probleme mit Volumes 
-
-**VolumeAttachment-Objekt** (separates K8s-Objekt):
-```yaml
-apiVersion: storage.k8s.io/v1
-kind: VolumeAttachment
-metadata:
-  finalizers:
-  - external-attacher/csi-driver-name  # <-- Hier ist der Finalizer
-spec:
-  attacher: csi-driver
-  nodeName: worker-1
-  source:
-    persistentVolumeName: pvc-xyz
-```
-
-**Pod-Objekt** hat normalerweise **keine Volume-Finalizer**:
-```yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  finalizers: []  # Meist leer oder mit anderen Finalizern
-```
-
-### Warum Pods trotzdem bei Volumes hängen:
-
-1. **Kubelet wartet** auf erfolgreiches Volume-Unmount (nicht Finalizer-basiert)
-2. **VolumeAttachment-Finalizer** verhindert Detach vom Node
-3. **Node nicht erreichbar** → Kubelet kann nicht unmounten
-4. **CSI-Driver-Probleme** → external-attacher kann Finalizer nicht clearen
-
-### Typisches Problem-Szenario:
-
-```bash
-## Pod bleibt Terminating
-kubectl get pod -o yaml
-## deletionTimestamp gesetzt, aber keine Volume-Finalizer
-
-## VolumeAttachment existiert noch
-kubectl get volumeattachment
-## Hat Finalizer vom CSI-Driver
-```
-
-**Force-Delete** hilft hier nicht beim Volume-Problem, sondern man muss das VolumeAttachment-Objekt oder den Node-Status addressieren.
-
-## Datenbanken
-
-### MariaDB Operator
-
-  * https://github.com/mariadb-operator/mariadb-operator
-
-### HA mit dem Postgres Operator -> cloudnativePG umsetzen
-
-
-### Vorteile:
-
-  * Unter der Schirmherrschaft der Linux Foundation
-  * Alle Komponenten auch für HA sind bereits nativ implentiert 
-
-### Installation über Helm-Chart 
-
-  * Raussuchen aus artifacthub.io
-
-### Wie bauen wir jetzt ein HA-Cluster 
-
-```
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: pg-ha
-spec:
-  instances: 3
-  storage:
-    size: 10Gi
-  postgresql:
-    parameters:
-      shared_buffers: "256MB"
-      max_connections: "100"
-  backup:
-    barmanObjectStore:
-      destinationPath: "s3://pg-backups/"
-```
-
-  * eine Instanz ist RW
-  * die beiden anderen Instanzen sind ro (das wird über die Service geschlüsselt)
-
-### Mit Synchronisierung zumindest auf eine Replica 
-
-  * Stichwort: minSyncReplicas (damit ist erst erfolgreich geschrieben, wenn das erfüllt ist und dann wir das auch erst an den Client gemeldet
-
-```
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: pg-ha
-  namespace: postgres
-spec:
-  instances: 3
-
-  # Synchrone Replikation – kein Datenverlust bei Failover
-  minSyncReplicas: 1
-  maxSyncReplicas: 2
-
-  storage:
-    size: 10Gi
-    storageClass: do-block-storage
-
-  postgresql:
-    parameters:
-      shared_buffers: "256MB"
-      max_connections: "100"
-      wal_level: "replica"
-
-  # Pods auf verschiedene Nodes verteilen
-  affinity:
-    topologyKey: kubernetes.io/hostname
-```
-  
-
-### Was ist das für eine Lösung 
-
-  * Active / Standby 
-
-### Graph-Datenbank neo4j installieren mit helm
-
-
-### Community Version mit normalen Helm-Chart installieren 
-
- * https://artifacthub.io/packages/helm/neo4j-helm-charts/neo4j
-
-#### Für den Zugriff von aussen 
-
-  *  Reverse Proxy installieren [Chart im Internet](https://artifacthub.io/packages/helm/neo4j-helm-charts/neo4j-reverse-proxy)
-
-```
-## ingress-values.yaml
-reverseProxy:
-  serviceName: "my-neo4j-admin"   # Name des Neo4j-Admin-Service
-ingress:
-  enabled: true
-  className: traefik
-  tls:
-    enabled: true
-    config:
-      - secretName: neo4j-tls
-        hosts:
-          - neo4j.example.com
-```
-
-```
-helm install neo4j-rp neo4j/neo4j-reverse-proxy -f ingress-values.yaml
-```
-
-### Enterprise Version 
-
-  * Abweichende Werte in den values, aber ansonsten wie community
-
-```
-## enterprise-values.yaml
-neo4j:
-  name: my-neo4j
-  password: "sicheres-passwort"
-  edition: "enterprise"
-  acceptLicenseAgreement: "yes"   # oder "eval" für Evaluierung
-  resources:
-    cpu: "2"
-    memory: "4Gi"
-
-volumes:
-  data:
-    mode: defaultStorageClass
-    defaultStorageClass:
-      requests:
-        storage: 20Gi
-```
-
-### Graph-Datenbank neo4j Cluster mit Operator installieren
-
-  * https://github.com/neo4j-partners/neo4j-kubernetes-operator/blob/main/examples/clusters/multi-server-cluster.yaml
 
 ## Podman
 
@@ -24211,7 +24211,7 @@ verschlüsselt). Der **External Secrets Operator (ESO)**
 läuft als Controller im Cluster, holt sich die aktuellen Werte über eine eng begrenzte
 IAM-Rolle und legt daraus ein ganz normales Kubernetes-`Secret` an.
 
-![Setup-Ablauf ESO + AWS Secrets Manager](img/04-eso-setup-ablauf.svg)
+![Setup-Ablauf ESO + AWS Secrets Manager](aws/img/04-eso-setup-ablauf.svg)
 
 Die im Git-Manifest sichtbaren Ressourcen (`SecretStore`, `ExternalSecret`) enthalten
 **nie** den Secret-Wert selbst — nur den Namen/ARN des AWS-Secrets.
@@ -24262,7 +24262,7 @@ findet die richtige auf einen Blick — der Name selbst hat keine technische Fun
 siehe Aufbau unten. Wichtig: AWS hängt beim Anlegen automatisch 6 Zufallszeichen an den
 Namen an, deshalb steht am Ende ein Wildcard (`-*`).
 
-![Aufbau einer Secrets-Manager-ARN](img/05-secret-arn-aufbau.svg)
+![Aufbau einer Secrets-Manager-ARN](aws/img/05-secret-arn-aufbau.svg)
 
 ```
 ## vi 01-eso-iam-policy.json
@@ -24457,7 +24457,7 @@ kubectl get secret db-credentials -n external-secrets -o yaml
 Der `kubectl apply` oben stößt im Hintergrund mehrere Schritte an, bis das
 Kubernetes-`Secret` tatsächlich existiert:
 
-![Ablauf ExternalSecret bis Kubernetes Secret](img/06-externalsecret-laufzeit-ablauf.svg)
+![Ablauf ExternalSecret bis Kubernetes Secret](aws/img/06-externalsecret-laufzeit-ablauf.svg)
 
 Kurz gesagt: ESO merkt sich nichts dauerhaft selbst — bei jedem `refreshInterval`
 holt es sich den Wert frisch aus AWS und gleicht das Kubernetes-`Secret` ab.
